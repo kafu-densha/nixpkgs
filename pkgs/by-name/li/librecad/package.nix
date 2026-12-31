@@ -6,34 +6,34 @@
   installShellFiles,
   muparser,
   pkg-config,
-  qt5,
+  qt6,
   xcbuild,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "librecad";
-  version = "2.2.1.7";
+  version = "2.2.2_alpha";
 
   src = fetchFromGitHub {
     owner = "LibreCAD";
     repo = "LibreCAD";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-uvz3LwXYOGRDEacrAc6rJgo1i+t1pgufnaKWZKNLrmI=";
+    rev = "2fd10f99b8bab9a85e9d2d524dea87047ce633fe";
+    hash = "sha256-w32B3BPy8oIANgGNKtuCGyPI52U8LvaOYNL4h90MpJQ=";
   };
 
   buildInputs = [
     boost
     muparser
-    qt5.qtbase
-    qt5.qtsvg
+    qt6.qtbase
+    qt6.qtsvg
   ];
 
   nativeBuildInputs = [
     installShellFiles
     pkg-config
-    qt5.qmake
-    qt5.qttools
-    qt5.wrapQtAppsHook
+    qt6.qmake
+    qt6.qttools
+    qt6.wrapQtAppsHook
   ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [
     xcbuild
@@ -45,11 +45,8 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   postPatch = ''
-    substituteInPlace librecad/src/main/qc_applicationwindow.cpp \
-      --replace-warn __DATE__ 0
-
     substituteInPlace librecad/src/src.pro \
-      --replace-warn '$$[QT_INSTALL_BINS]' '${lib.getDev qt5.qttools}/bin' \
+      --replace-warn '$$[QT_INSTALL_BINS]' '${lib.getDev qt6.qttools}/bin' \
       --replace-warn '/usr/libexec/PlistBuddy' 'PlistBuddy'
     substituteInPlace librecad/src/muparser.pri \
       --replace-warn "macx|" ""
@@ -69,7 +66,7 @@ stdenv.mkDerivation (finalAttrs: {
     ${lib.optionalString (!stdenv.hostPlatform.isDarwin) ''
       install -Dm555 -t $out/bin                unix/{librecad,ttf2lff}
       install -Dm444 -t $out/share/applications desktop/librecad.desktop
-      install -Dm644 -t $out/share/icons/hicolor/128x128/apps librecad/res/main/librecad.png
+      install -Dm644 -t $out/share/icons/hicolor/128x128/apps librecad/res/images/librecad.png
       install -Dm444 desktop/librecad.sharedmimeinfo $out/share/mime/packages/librecad.xml
       install -Dm444 desktop/graphics_icons_and_splash/Icon\ LibreCAD/Icon_Librecad.svg \
         $out/share/icons/hicolor/scalable/apps/librecad.svg
